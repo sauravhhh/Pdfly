@@ -72,6 +72,10 @@ textarea{min-height:180px;font-size:14px;line-height:1.55}
 .rsize{color:var(--grey);font-size:13px;margin-top:2px}
 .btn.dl{background:#16a34a;box-shadow:0 4px 14px rgba(22,163,74,.25);margin-top:14px}
 .btn.dl:active{background:#15803d}
+.rbtns{display:flex;gap:10px;margin-top:14px}
+.rbtns .btn{flex:1;margin-top:0}
+.btn.share{background:#fff;color:#16a34a;border:1.5px solid #16a34a;box-shadow:none}
+.btn.share:active{background:#f0fdf4}
 footer{text-align:center;font-size:12px;color:#c0c4cc;padding:26px 0 6px}
 </style>
 </head>
@@ -104,7 +108,10 @@ footer{text-align:center;font-size:12px;color:#c0c4cc;padding:26px 0 6px}
       <div class="rfile"><div class="chip" id="rChip">PDF</div>
         <div class="rmeta"><div class="rname" id="rName"></div><div class="rsize" id="rSize"></div></div>
       </div>
-      <button class="btn dl" id="downloadBtn">Download</button>
+      <div class="rbtns">
+        <button class="btn dl" id="downloadBtn">Download</button>
+        <button class="btn share" id="shareBtn">Share</button>
+      </div>
     </div>
     <div class="status" id="status"></div>
     <div class="err" id="err"></div>
@@ -164,6 +171,7 @@ function openTool(tool){
   $("file").value = "";
   $("status").textContent = "";
   $("result").style.display = "none"; pending = null;
+  $("runBtn").style.display = "";
   hideErr();
   renderFiles();
   renderOptions();
@@ -186,6 +194,7 @@ function addFiles(files){
   if (!files.length) return;
   chosen = current.multiple ? chosen.concat(files) : [files[0]];
   $("result").style.display = "none"; pending = null;
+  $("runBtn").style.display = "";
   renderFiles();
   if (current.id === "info" || current.id === "text") $("runBtn").click();
 }
@@ -270,6 +279,15 @@ function download(blob, name){
   $("result").style.display = "";
   $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
+$("shareBtn").addEventListener("click", async () => {
+  if (!pending) return;
+  const file = new File([pending.blob], pending.name, { type: pending.blob.type || "application/octet-stream" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })){
+    try { await navigator.share({ files: [file], title: pending.name }); } catch (e) {}
+  } else {
+    $("downloadBtn").click();
+  }
+});
 $("downloadBtn").addEventListener("click", () => {
   if (!pending) return;
   const a = document.createElement("a");
@@ -432,8 +450,6 @@ async function runTool(){
         (first.width / 72 * 2.54).toFixed(1) + " × " + (first.height / 72 * 2.54).toFixed(1) + " cm"],
       ["Title", src.getTitle() || "—"],
       ["Author", src.getAuthor() || "—"],
-      ["Creator", src.getCreator() || "—"],
-      ["Producer", src.getProducer() || "—"],
     ];
     const card = $("infoCard");
     card.innerHTML = "";
@@ -447,7 +463,8 @@ async function runTool(){
     });
     card.style.display = "";
     download(new Blob([rows.map(r => r[0] + ": " + r[1]).join("\n")], { type: "text/plain" }), baseName(chosen[0].name) + "-info.txt");
-    setStatus("Done.");
+    $("runBtn").style.display = "none";
+    setStatus("");
   }
 }
 
