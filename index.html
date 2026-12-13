@@ -82,6 +82,10 @@ textarea{min-height:180px;font-size:14px;line-height:1.55}
 .rbtns .btn{flex:1;margin-top:0}
 .btn.share{background:#fff;color:#16a34a;border:1.5px solid #16a34a;box-shadow:none}
 .btn.share:active{background:#f0fdf4}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chipBtn{padding:12px 22px;font-size:15px;font-weight:700;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);cursor:pointer;font-family:inherit}
+.chipBtn.sel{background:#16181d;color:#fff;border-color:#16181d}
+.chipBtn.sel.red{background:var(--accent);border-color:var(--accent)}
 footer{text-align:center;font-size:12px;color:#c0c4cc;padding:26px 0 6px}
 </style>
 </head>
@@ -293,6 +297,9 @@ function renderOptions(){
   } else if (current.id === "watermark"){
     o.innerHTML = '<label class="fl">Watermark text</label>' +
       '<input type="text" id="optMark" placeholder="e.g. COPY" value="COPY">' +
+      '<label class="fl">Colour</label>' +
+      '<div class="chips" id="optColor"><button type="button" class="chipBtn sel" data-color="black">Black</button>' +
+      '<button type="button" class="chipBtn red" data-color="red">Red</button></div>' +
       '<label class="fl">Darkness</label>' +
       '<select id="optOpacity"><option value="0.12">Light</option><option value="0.2" selected>Medium</option><option value="0.35">Dark</option></select>';
   } else if (current.id === "protect"){
@@ -311,6 +318,12 @@ function renderOptions(){
   }
 }
 
+$("options").addEventListener("click", e => {
+  const btn = e.target.closest(".chipBtn");
+  if (!btn) return;
+  btn.parentElement.querySelectorAll(".chipBtn").forEach(b => b.classList.remove("sel"));
+  btn.classList.add("sel");
+});
 function parsePages(str, total){
   const set = new Set();
   (str || "").split(",").map(s => s.trim()).filter(Boolean).forEach(part => {
@@ -560,6 +573,8 @@ async function runTool(){
     const text = $("optMark").value.trim();
     if (!text){ showErr("Type the watermark text first."); return; }
     const opacity = Number($("optOpacity").value);
+    const colorName = document.querySelector("#optColor .chipBtn.sel").dataset.color;
+    const markColor = colorName === "red" ? [0.86, 0.15, 0.15] : [0.1, 0.1, 0.1];
     const src = await loadPdf(chosen[0]);
     const font = await src.embedFont(StandardFonts.HelveticaBold);
     setStatus("Adding watermark…");
@@ -571,7 +586,7 @@ async function runTool(){
       page.drawText(text, {
         x: (width - tw * Math.cos(Math.PI / 6)) / 2,
         y: (height - tw * Math.sin(Math.PI / 6)) / 2,
-        size, font, color: rgb(0.86, 0.15, 0.15), opacity,
+        size, font, color: rgb(markColor[0], markColor[1], markColor[2]), opacity,
         rotate: degrees(30)
       });
     });
