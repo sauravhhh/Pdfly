@@ -113,6 +113,10 @@ footer{text-align:center;font-size:12px;color:#c0c4cc;padding:26px 0 6px}
         <button class="btn share" id="shareBtn">Share</button>
       </div>
     </div>
+    <div class="rbtns" id="textActions" style="display:none;margin-top:14px">
+      <button class="btn dl" id="copyBtn">Copy</button>
+      <button class="btn share" id="shareTextBtn">Share</button>
+    </div>
     <div class="status" id="status"></div>
     <div class="err" id="err"></div>
   </div>
@@ -174,6 +178,7 @@ function openTool(tool){
   $("status").textContent = "";
   $("result").style.display = "none"; pending = null;
   $("runBtn").style.display = "";
+  $("textActions").style.display = "none"; shareText = "";
   hideErr();
   renderFiles();
   renderOptions();
@@ -197,6 +202,7 @@ function addFiles(files){
   chosen = current.multiple ? chosen.concat(files) : [files[0]];
   $("result").style.display = "none"; pending = null;
   $("runBtn").style.display = "";
+  $("textActions").style.display = "none"; shareText = "";
   renderFiles();
   if (current.id === "rename" && chosen[0]) $("optName").value = baseName(chosen[0].name);
   if (current.id === "info" || current.id === "text") $("runBtn").click();
@@ -276,7 +282,7 @@ function parsePages(str, total){
   return [...set].sort((a, b) => a - b);
 }
 function baseName(name){ return name.replace(/\.[^.]+$/, ""); }
-let pending = null;
+let pending = null, shareText = "";
 function download(blob, name){
   pending = { blob, name };
   $("rChip").textContent = (name.split(".").pop() || "FILE").toUpperCase().slice(0, 4);
@@ -285,6 +291,22 @@ function download(blob, name){
   $("result").style.display = "";
   $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
+$("copyBtn").addEventListener("click", async () => {
+  if (!shareText) return;
+  try {
+    await navigator.clipboard.writeText(shareText);
+    $("copyBtn").textContent = "Copied ✓";
+    setTimeout(() => $("copyBtn").textContent = "Copy", 1600);
+  } catch (e) {}
+});
+$("shareTextBtn").addEventListener("click", async () => {
+  if (!shareText) return;
+  if (navigator.share){
+    try { await navigator.share({ text: shareText }); } catch (e) {}
+  } else {
+    $("copyBtn").click();
+  }
+});
 $("shareBtn").addEventListener("click", async () => {
   if (!pending) return;
   const file = new File([pending.blob], pending.name, { type: pending.blob.type || "application/octet-stream" });
@@ -442,7 +464,9 @@ async function runTool(){
       all += line.trim() + "\n\n";
     }
     $("optText").value = all.trim() || "No selectable text found. This looks like a scanned image PDF.";
-    setStatus("Done — " + doc.numPages + " pages read.");
+    shareText = all.trim();
+    if (shareText) $("textActions").style.display = "flex";
+    setStatus("");
   }
   else if (id === "rename"){
     const newName = $("optName").value.trim().replace(/[\\/:*?"<>|]/g, "");
@@ -476,6 +500,8 @@ async function runTool(){
       card.appendChild(row);
     });
     card.style.display = "";
+    shareText = rows.map(r => r[0] + ": " + r[1]).join("\n");
+    $("textActions").style.display = "flex";
     $("runBtn").style.display = "none";
     setStatus("");
   }
