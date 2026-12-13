@@ -38,10 +38,15 @@ h1{font-size:30px;line-height:1.22;letter-spacing:-.6px;margin:22px 0 8px}
 .back{background:none;border:none;color:var(--accent);font-size:15px;font-weight:700;cursor:pointer;padding:8px 0;font-family:inherit}
 .panel h2{font-size:24px;letter-spacing:-.4px;margin:10px 0 7px}
 .panel .pd{color:var(--grey);font-size:14.5px;line-height:1.6;margin-bottom:18px}
-.drop{border:1.8px dashed #f3b8b8;border-radius:18px;background:var(--light);padding:42px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
-.drop:hover,.drop.over{border-color:var(--accent);background:#fdecec}
-.drop .big{font-size:18px;font-weight:750;letter-spacing:-.2px;margin-bottom:5px}
-.drop .small{color:var(--grey);font-size:13.5px}
+.drop{border:1.8px dashed #f0b4b4;border-radius:20px;background:linear-gradient(180deg,#fff7f7,#fdf0f0);padding:38px 20px 34px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.drop:hover{border-color:#f87171}
+.drop:active{transform:scale(.99)}
+.drop.over{border-color:var(--accent);background:#fdecec}
+.drop .upic{width:62px;height:62px;margin:0 auto 16px;border-radius:50%;background:#fff;border:1px solid #fecaca;box-shadow:0 4px 14px rgba(220,38,38,.12);display:flex;align-items:center;justify-content:center}
+.drop .upic svg{width:29px;height:29px;display:block}
+.drop .big{font-size:18.5px;font-weight:750;letter-spacing:-.2px;margin-bottom:5px}
+.drop .big b{color:var(--accent)}
+.drop .small{color:var(--grey);font-size:13.5px;line-height:1.5}
 .files{margin-top:14px}
 .file{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:13px;padding:12px 13px;margin-bottom:8px;font-size:14px;background:#fff;box-shadow:var(--shadow)}
 .file .nm{flex:1;word-break:break-all;font-weight:600}
@@ -97,6 +102,7 @@ footer{text-align:center;font-size:12px;color:#c0c4cc;padding:26px 0 6px}
     <h2 id="panelTitle"></h2>
     <p class="pd" id="panelDesc"></p>
     <div class="drop" id="drop">
+      <div class="upic"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
       <div class="big" id="dropBig">Tap to choose files</div>
       <div class="small" id="dropSmall">or drag &amp; drop here</div>
     </div>
@@ -181,7 +187,7 @@ function openTool(tool){
   $("panel").classList.add("on");
   $("panelTitle").textContent = tool.t;
   $("panelDesc").textContent = tool.desc;
-  $("dropBig").textContent = tool.multiple ? "Tap to choose files" : "Tap to choose a PDF";
+  $("dropBig").innerHTML = tool.multiple ? "Tap to <b>choose files</b>" : "Tap to <b>choose a PDF</b>";
   $("file").accept = tool.accept;
   $("file").multiple = tool.multiple;
   $("file").value = "";
