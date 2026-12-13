@@ -38,15 +38,16 @@ h1{font-size:30px;line-height:1.22;letter-spacing:-.6px;margin:22px 0 8px}
 .back{background:none;border:none;color:var(--accent);font-size:15px;font-weight:700;cursor:pointer;padding:8px 0;font-family:inherit}
 .panel h2{font-size:24px;letter-spacing:-.4px;margin:10px 0 7px}
 .panel .pd{color:var(--grey);font-size:14.5px;line-height:1.6;margin-bottom:18px}
-.drop{border:1.8px dashed #f0b4b4;border-radius:20px;background:linear-gradient(180deg,#fff7f7,#fdf0f0);padding:38px 20px 34px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
-.drop:hover{border-color:#f87171}
-.drop:active{transform:scale(.99)}
-.drop.over{border-color:var(--accent);background:#fdecec}
-.drop .upic{width:62px;height:62px;margin:0 auto 16px;border-radius:50%;background:#fff;border:1px solid #fecaca;box-shadow:0 4px 14px rgba(220,38,38,.12);display:flex;align-items:center;justify-content:center}
-.drop .upic svg{width:29px;height:29px;display:block}
-.drop .big{font-size:18.5px;font-weight:750;letter-spacing:-.2px;margin-bottom:5px}
+.drop{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:14px;cursor:pointer}
+.dropInner{border:1.8px dotted #c3cad6;border-radius:16px;background:#fbfcfe;padding:46px 20px 42px;text-align:center;transition:border-color .15s,background .15s}
+.drop:hover .dropInner{border-color:#f87171}
+.drop:active .dropInner{transform:scale(.995)}
+.drop.over .dropInner{border-color:var(--accent);background:#fdf0f0}
+.drop .upic{margin:0 auto 18px;display:flex;align-items:center;justify-content:center}
+.drop .upic svg{width:40px;height:40px;display:block}
+.drop .big{font-size:19px;font-weight:750;letter-spacing:-.2px;margin-bottom:8px}
 .drop .big b{color:var(--accent)}
-.drop .small{color:var(--grey);font-size:13.5px;line-height:1.5}
+.drop .small{color:var(--grey);font-size:14px;line-height:1.5}
 .files{margin-top:14px}
 .file{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:13px;padding:12px 13px;margin-bottom:8px;font-size:14px;background:#fff;box-shadow:var(--shadow)}
 .file .nm{flex:1;word-break:break-all;font-weight:600}
@@ -102,9 +103,11 @@ footer{text-align:center;font-size:12px;color:#c0c4cc;padding:26px 0 6px}
     <h2 id="panelTitle"></h2>
     <p class="pd" id="panelDesc"></p>
     <div class="drop" id="drop">
-      <div class="upic"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
-      <div class="big" id="dropBig">Tap to choose files</div>
-      <div class="small" id="dropSmall">or drag &amp; drop here</div>
+      <div class="dropInner">
+        <div class="upic"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
+        <div class="big" id="dropBig">Drop a PDF here, or <b>browse</b></div>
+        <div class="small" id="dropSmall">PDF files · stays on your device</div>
+      </div>
     </div>
     <input type="file" id="file" hidden>
     <div class="files" id="files"></div>
@@ -187,7 +190,8 @@ function openTool(tool){
   $("panel").classList.add("on");
   $("panelTitle").textContent = tool.t;
   $("panelDesc").textContent = tool.desc;
-  $("dropBig").innerHTML = tool.multiple ? "Tap to <b>choose files</b>" : "Tap to <b>choose a PDF</b>";
+  $("dropBig").innerHTML = tool.id === "img2pdf" ? "Drop images here, or <b>browse</b>" : tool.multiple ? "Drop PDFs here, or <b>browse</b>" : "Drop a PDF here, or <b>browse</b>";
+  $("dropSmall").textContent = tool.id === "img2pdf" ? "JPG, PNG, WebP · stays on your device" : "PDF files · stays on your device";
   $("file").accept = tool.accept;
   $("file").multiple = tool.multiple;
   $("file").value = "";
