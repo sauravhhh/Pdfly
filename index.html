@@ -64,6 +64,14 @@ textarea{min-height:180px;font-size:14px;line-height:1.55}
 .infoRow .k{width:104px;flex:none;color:var(--grey);font-weight:600}
 .infoRow .v{flex:1;font-weight:600;word-break:break-word}
 .file .chip{flex:none;width:38px;height:38px;border-radius:10px;background:var(--light);color:var(--accent);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;letter-spacing:.03em}
+.result{margin-top:18px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:18px;padding:16px}
+.rfile{display:flex;align-items:center;gap:12px}
+.rfile .chip{flex:none;width:42px;height:42px;border-radius:11px;background:#dcfce7;color:#15803d;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.rmeta{flex:1;min-width:0}
+.rname{font-weight:700;font-size:15px;word-break:break-all}
+.rsize{color:var(--grey);font-size:13px;margin-top:2px}
+.btn.dl{background:#16a34a;box-shadow:0 4px 14px rgba(22,163,74,.25);margin-top:14px}
+.btn.dl:active{background:#15803d}
 footer{text-align:center;font-size:12px;color:#c0c4cc;padding:26px 0 6px}
 </style>
 </head>
@@ -92,6 +100,12 @@ footer{text-align:center;font-size:12px;color:#c0c4cc;padding:26px 0 6px}
     <div class="files" id="files"></div>
     <div id="options"></div>
     <button class="btn" id="runBtn" disabled>Run</button>
+    <div class="result" id="result" style="display:none">
+      <div class="rfile"><div class="chip" id="rChip">PDF</div>
+        <div class="rmeta"><div class="rname" id="rName"></div><div class="rsize" id="rSize"></div></div>
+      </div>
+      <button class="btn dl" id="downloadBtn">Download</button>
+    </div>
     <div class="status" id="status"></div>
     <div class="err" id="err"></div>
   </div>
@@ -149,6 +163,7 @@ function openTool(tool){
   $("file").multiple = tool.multiple;
   $("file").value = "";
   $("status").textContent = "";
+  $("result").style.display = "none"; pending = null;
   hideErr();
   renderFiles();
   renderOptions();
@@ -170,6 +185,7 @@ drop.addEventListener("drop", e => addFiles([...e.dataTransfer.files]));
 function addFiles(files){
   if (!files.length) return;
   chosen = current.multiple ? chosen.concat(files) : [files[0]];
+  $("result").style.display = "none"; pending = null;
   renderFiles();
   if (current.id === "info" || current.id === "text") $("runBtn").click();
 }
@@ -245,13 +261,23 @@ function parsePages(str, total){
   return [...set].sort((a, b) => a - b);
 }
 function baseName(name){ return name.replace(/\.[^.]+$/, ""); }
+let pending = null;
 function download(blob, name){
+  pending = { blob, name };
+  $("rChip").textContent = (name.split(".").pop() || "FILE").toUpperCase().slice(0, 4);
+  $("rName").textContent = name;
+  $("rSize").textContent = fmtSize(blob.size) + " · ready";
+  $("result").style.display = "";
+  $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+$("downloadBtn").addEventListener("click", () => {
+  if (!pending) return;
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
+  a.href = URL.createObjectURL(pending.blob);
+  a.download = pending.name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
+});
 function showErr(msg){ const e = $("err"); e.textContent = msg; e.classList.add("show"); }
 function hideErr(){ $("err").classList.remove("show"); }
 function setStatus(t){ $("status").textContent = t; }
@@ -285,7 +311,7 @@ async function runTool(){
       pages.forEach(p => out.addPage(p));
     }
     download(new Blob([await out.save()], { type: "application/pdf" }), "merged.pdf");
-    setStatus("Done — merged.pdf downloaded (" + out.getPageCount() + " pages).");
+    setStatus("Done — " + out.getPageCount() + " pages. Tap Download below.");
   }
   else if (id === "split"){
     const src = await loadPdf(chosen[0]);
@@ -297,7 +323,7 @@ async function runTool(){
       const pages = await out.copyPages(src, wanted);
       pages.forEach(p => out.addPage(p));
       download(new Blob([await out.save()], { type: "application/pdf" }), baseName(chosen[0].name) + "-pages.pdf");
-      setStatus("Done — " + wanted.length + " pages extracted.");
+      setStatus("Done — " + wanted.length + " pages extracted. Tap Download below.");
     } else {
       setStatus("Splitting " + total + " pages…");
       const zip = new JSZip();
@@ -308,7 +334,7 @@ async function runTool(){
         zip.file(baseName(chosen[0].name) + "-page-" + (i + 1) + ".pdf", await out.save());
       }
       download(await zip.generateAsync({ type: "blob" }), baseName(chosen[0].name) + "-split.zip");
-      setStatus("Done — " + total + " PDFs in the ZIP.");
+      setStatus("Done — " + total + " PDFs in the ZIP. Tap Download below.");
     }
   }
   else if (id === "rotate"){
@@ -323,7 +349,7 @@ async function runTool(){
       page.setRotation(degrees((page.getRotation().angle + angle) % 360));
     });
     download(new Blob([await src.save()], { type: "application/pdf" }), baseName(chosen[0].name) + "-rotated.pdf");
-    setStatus("Done — rotated PDF downloaded.");
+    setStatus("Done. Tap Download below.");
   }
   else if (id === "delete"){
     const src = await loadPdf(chosen[0]);
@@ -334,7 +360,7 @@ async function runTool(){
     setStatus("Deleting " + del.length + " pages…");
     [...del].sort((a, b) => b - a).forEach(i => src.removePage(i));
     download(new Blob([await src.save()], { type: "application/pdf" }), baseName(chosen[0].name) + "-trimmed.pdf");
-    setStatus("Done — " + src.getPageCount() + " pages left.");
+    setStatus("Done — " + src.getPageCount() + " pages left. Tap Download below.");
   }
   else if (id === "img2pdf"){
     setStatus("Building PDF from " + chosen.length + " images…");
@@ -356,7 +382,7 @@ async function runTool(){
       page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
     }
     download(new Blob([await out.save()], { type: "application/pdf" }), "images.pdf");
-    setStatus("Done — images.pdf downloaded (" + out.getPageCount() + " pages).");
+    setStatus("Done — " + out.getPageCount() + " pages. Tap Download below.");
   }
   else if (id === "pdf2img"){
     const scale = Number($("optScale").value);
@@ -373,7 +399,7 @@ async function runTool(){
       zip.file(baseName(chosen[0].name) + "-page-" + i + ".png", blob);
     }
     download(await zip.generateAsync({ type: "blob" }), baseName(chosen[0].name) + "-images.zip");
-    setStatus("Done — " + doc.numPages + " PNG images in the ZIP.");
+    setStatus("Done — " + doc.numPages + " PNG images in the ZIP. Tap Download below.");
   }
   else if (id === "text"){
     const doc = await pdfjsLib.getDocument({ data: await chosen[0].arrayBuffer() }).promise;
@@ -392,6 +418,7 @@ async function runTool(){
       all += line.trim() + "\n\n";
     }
     $("optText").value = all.trim() || "No selectable text found. This looks like a scanned image PDF.";
+    if (all.trim()) download(new Blob([all.trim()], { type: "text/plain" }), baseName(chosen[0].name) + ".txt");
     setStatus("Done — " + doc.numPages + " pages read.");
   }
   else if (id === "info"){
@@ -419,6 +446,7 @@ async function runTool(){
       card.appendChild(row);
     });
     card.style.display = "";
+    download(new Blob([rows.map(r => r[0] + ": " + r[1]).join("\n")], { type: "text/plain" }), baseName(chosen[0].name) + "-info.txt");
     setStatus("Done.");
   }
 }
