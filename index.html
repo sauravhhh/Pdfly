@@ -49,8 +49,8 @@ h1{font-size:30px;line-height:1.22;letter-spacing:-.6px;margin:22px 0 8px}
 .file button{border:none;background:#f3f4f6;border-radius:8px;width:32px;height:32px;font-size:15px;cursor:pointer;flex:none;color:#374151}
 .file button:active{background:#e5e7eb}
 label.fl{display:block;font-size:14px;font-weight:700;margin:18px 0 7px}
-input[type=text],select,textarea{width:100%;padding:13px 14px;font-size:16px;border:1.5px solid var(--line);border-radius:13px;font-family:inherit;background:#fff;outline:none}
-input[type=text]:focus,select:focus,textarea:focus{border-color:var(--accent)}
+input[type=text],input[type=password],select,textarea{width:100%;padding:13px 14px;font-size:16px;border:1.5px solid var(--line);border-radius:13px;font-family:inherit;background:#fff;outline:none}
+input[type=text]:focus,input[type=password]:focus,select:focus,textarea:focus{border-color:var(--accent)}
 textarea{min-height:180px;font-size:14px;line-height:1.55}
 .btn{display:block;width:100%;padding:16px;font-size:17px;font-weight:750;letter-spacing:-.2px;border-radius:14px;border:none;cursor:pointer;font-family:inherit;margin-top:18px;background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(220,38,38,.25)}
 .btn:active{background:var(--accent-dark)}
@@ -124,7 +124,7 @@ footer{text-align:center;font-size:12px;color:#c0c4cc;padding:26px 0 6px}
   <footer>Pdfly — free PDF tools</footer>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib/dist/pdf-lib.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script>
@@ -154,6 +154,10 @@ const TOOLS = [
     desc:"Adds page numbers at the bottom of each page." },
   { id:"watermark", ic:"<svg viewBox='0 0 24 24' fill='none' stroke='#dc2626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7z'/><path d='M9.5 12l2 2 3.5-4'/></svg>", t:"Watermark", d:"Stamp text across pages", accept:"application/pdf", multiple:false,
     desc:"Stamps your text diagonally across every page, like COPY or DRAFT." },
+  { id:"protect", ic:"<svg viewBox='0 0 24 24' fill='none' stroke='#dc2626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='5' y='11' width='14' height='9' rx='2'/><path d='M8 11V8a4 4 0 0 1 8 0v3'/><circle cx='12' cy='15.5' r='1.4'/></svg>", t:"Protect PDF", d:"Add a password to open it", accept:"application/pdf", multiple:false,
+    desc:"Sets a password. Anyone opening the PDF will need it. Keep it safe — a forgotten password cannot be recovered." },
+  { id:"unlock", ic:"<svg viewBox='0 0 24 24' fill='none' stroke='#dc2626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='5' y='11' width='14' height='9' rx='2'/><path d='M8 11V8a4 4 0 0 1 7.8-1.3'/><circle cx='12' cy='15.5' r='1.4'/></svg>", t:"Unlock PDF", d:"Remove the password", accept:"application/pdf", multiple:false,
+    desc:"Removes the password from a PDF you can open. Enter its current password — leave empty if it only has print/copy restrictions." },
   { id:"rename", ic:"<svg viewBox='0 0 24 24' fill='none' stroke='#dc2626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 20h9'/><path d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/></svg>", t:"Rename PDF",      d:"Change the file name and title", accept:"application/pdf", multiple:false,
     desc:"Type a new name. The downloaded PDF gets that file name and title." },
   { id:"info",   ic:"<svg viewBox='0 0 24 24' fill='none' stroke='#dc2626' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 11v5'/><circle cx='12' cy='8' r='0.6' fill='#dc2626'/></svg>", t:"PDF info",        d:"Pages, size, title, author", accept:"application/pdf", multiple:false,
@@ -241,7 +245,7 @@ function renderFiles(){
   });
   $("runBtn").disabled = chosen.length === 0;
   const labels = { merge:"Merge PDFs", split:"Split PDF", rotate:"Rotate PDF", delete:"Delete pages",
-    img2pdf:"Create PDF", pdf2img:"Convert to images", text:"Extract text", compress:"Compress PDF", pagenum:"Add page numbers", watermark:"Add watermark", rename:"Rename PDF", info:"Get info" };
+    img2pdf:"Create PDF", pdf2img:"Convert to images", text:"Extract text", compress:"Compress PDF", pagenum:"Add page numbers", watermark:"Add watermark", protect:"Protect PDF", unlock:"Unlock PDF", rename:"Rename PDF", info:"Get info" };
   $("runBtn").textContent = current ? labels[current.id] : "Run";
 }
 
@@ -281,6 +285,14 @@ function renderOptions(){
       '<input type="text" id="optMark" placeholder="e.g. COPY" value="COPY">' +
       '<label class="fl">Darkness</label>' +
       '<select id="optOpacity"><option value="0.12">Light</option><option value="0.2" selected>Medium</option><option value="0.35">Dark</option></select>';
+  } else if (current.id === "protect"){
+    o.innerHTML = '<label class="fl">Password</label>' +
+      '<input type="password" id="optPass" placeholder="Type a password" autocomplete="new-password">' +
+      '<label class="fl">Type it again</label>' +
+      '<input type="password" id="optPass2" placeholder="Same password again" autocomplete="new-password">';
+  } else if (current.id === "unlock"){
+    o.innerHTML = '<label class="fl">Current password (if any)</label>' +
+      '<input type="password" id="optPass" placeholder="Leave empty if none" autocomplete="current-password">';
   } else if (current.id === "rename"){
     o.innerHTML = '<label class="fl">New name</label>' +
       '<input type="text" id="optName" placeholder="e.g. Invoice December">';
@@ -555,6 +567,34 @@ async function runTool(){
     });
     download(new Blob([await src.save()], { type: "application/pdf" }), baseName(chosen[0].name) + "-watermark.pdf");
     setStatus("Done. Tap Download below.");
+  }
+  else if (id === "protect"){
+    const pw = $("optPass").value;
+    if (!pw){ showErr("Type a password first."); return; }
+    if (pw !== $("optPass2").value){ showErr("Both passwords do not match. Type the same one twice."); return; }
+    setStatus("Protecting…");
+    const src = await loadPdf(chosen[0]);
+    await src.encrypt({ userPassword: pw, ownerPassword: pw });
+    download(new Blob([await src.save()], { type: "application/pdf" }), baseName(chosen[0].name) + "-protected.pdf");
+    setStatus("Done — password set. Tap Download below.");
+  }
+  else if (id === "unlock"){
+    const pw = $("optPass").value;
+    setStatus("Unlocking…");
+    let src;
+    try {
+      src = await PDFDocument.load(await chosen[0].arrayBuffer(), { password: pw });
+    } catch (e) {
+      showErr(pw ? "Wrong password for this PDF. Check and try again."
+                 : "This PDF needs a password to open. Type it above and try again.");
+      setStatus("");
+      return;
+    }
+    const out = await PDFDocument.create();
+    const pages = await out.copyPages(src, src.getPageIndices());
+    pages.forEach(p => out.addPage(p));
+    download(new Blob([await out.save()], { type: "application/pdf" }), baseName(chosen[0].name) + "-unlocked.pdf");
+    setStatus("Done — password removed. Tap Download below.");
   }
   else if (id === "rename"){
     const newName = $("optName").value.trim().replace(/[\\/:*?"<>|]/g, "");
