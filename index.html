@@ -442,7 +442,6 @@ async function runTool(){
       all += line.trim() + "\n\n";
     }
     $("optText").value = all.trim() || "No selectable text found. This looks like a scanned image PDF.";
-    if (all.trim()) download(new Blob([all.trim()], { type: "text/plain" }), baseName(chosen[0].name) + ".txt");
     setStatus("Done — " + doc.numPages + " pages read.");
   }
   else if (id === "rename"){
@@ -477,7 +476,6 @@ async function runTool(){
       card.appendChild(row);
     });
     card.style.display = "";
-    download(new Blob([rows.map(r => r[0] + ": " + r[1]).join("\n")], { type: "text/plain" }), baseName(chosen[0].name) + "-info.txt");
     $("runBtn").style.display = "none";
     setStatus("");
   }
