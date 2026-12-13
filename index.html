@@ -86,7 +86,7 @@ textarea{min-height:180px;font-size:14px;line-height:1.55}
 .chipBtn{padding:12px 22px;font-size:15px;font-weight:700;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);cursor:pointer;font-family:inherit}
 .chipBtn.sel{background:#16181d;color:#fff;border-color:#16181d}
 .chipBtn.sel.red{background:var(--accent);border-color:var(--accent)}
-.chipBtn.sel.blue{background:#2563eb;border-color:#2563eb}
+.chipBtn.sel.white{background:#fff;color:#16181d;border-color:#16181d;box-shadow:inset 0 0 0 1px #16181d}
 footer{text-align:center;font-size:12px;color:#c0c4cc;padding:26px 0 6px}
 </style>
 </head>
@@ -575,7 +575,7 @@ async function runTool(){
     if (!text){ showErr("Type the watermark text first."); return; }
     const opacity = Number($("optOpacity").value);
     const colorName = document.querySelector("#optColor .chipBtn.sel").dataset.color;
-    const markColor = colorName === "red" ? [0.86, 0.15, 0.15] : colorName === "blue" ? [0.15, 0.39, 0.92] : [0.1, 0.1, 0.1];
+    const markColor = colorName === "red" ? [0.86, 0.15, 0.15] : colorName === "white" ? [1, 1, 1] : [0.1, 0.1, 0.1];
     const src = await loadPdf(chosen[0]);
     const font = await src.embedFont(StandardFonts.HelveticaBold);
     setStatus("Adding watermark…");
