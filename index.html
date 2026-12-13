@@ -86,6 +86,7 @@ textarea{min-height:180px;font-size:14px;line-height:1.55}
 .chipBtn{padding:12px 22px;font-size:15px;font-weight:700;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);cursor:pointer;font-family:inherit}
 .chipBtn.sel{background:#16181d;color:#fff;border-color:#16181d}
 .chipBtn.sel.red{background:var(--accent);border-color:var(--accent)}
+.chipBtn.sel.blue{background:#2563eb;border-color:#2563eb}
 footer{text-align:center;font-size:12px;color:#c0c4cc;padding:26px 0 6px}
 </style>
 </head>
@@ -299,7 +300,8 @@ function renderOptions(){
       '<input type="text" id="optMark" placeholder="e.g. COPY" value="COPY">' +
       '<label class="fl">Colour</label>' +
       '<div class="chips" id="optColor"><button type="button" class="chipBtn sel" data-color="black">Black</button>' +
-      '<button type="button" class="chipBtn red" data-color="red">Red</button></div>' +
+      '<button type="button" class="chipBtn red" data-color="red">Red</button>' +
+      '<button type="button" class="chipBtn blue" data-color="blue">Blue</button></div>' +
       '<label class="fl">Darkness</label>' +
       '<select id="optOpacity"><option value="0.12">Light</option><option value="0.2" selected>Medium</option><option value="0.35">Dark</option></select>';
   } else if (current.id === "protect"){
@@ -574,7 +576,7 @@ async function runTool(){
     if (!text){ showErr("Type the watermark text first."); return; }
     const opacity = Number($("optOpacity").value);
     const colorName = document.querySelector("#optColor .chipBtn.sel").dataset.color;
-    const markColor = colorName === "red" ? [0.86, 0.15, 0.15] : [0.1, 0.1, 0.1];
+    const markColor = colorName === "red" ? [0.86, 0.15, 0.15] : colorName === "blue" ? [0.15, 0.39, 0.92] : [0.1, 0.1, 0.1];
     const src = await loadPdf(chosen[0]);
     const font = await src.embedFont(StandardFonts.HelveticaBold);
     setStatus("Adding watermark…");
